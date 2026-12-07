@@ -1,0 +1,33 @@
+name: Fetch relics jar as base64
+on:
+  push:
+    branches: [ main ]
+    paths: [ '.github/workflows/fetch-relics.yml' ]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download jar from Modrinth
+        run: |
+          curl -sL -o relics.jar "https://cdn.modrinth.com/data/OCJRPujW/versions/T5GaOUso/relics-1.21.1-0.12.13.jar"
+          ls -l relics.jar
+      - name: Encode
+        run: |
+          base64 -w 76 relics.jar > relics.b64
+          sha256sum relics.jar | awk '{print $1}' > relics.sha256
+          wc -c relics.jar
+      - name: Publish to relics-dist branch
+        env:
+          GH_TOKEN: ${ github.token }
+        run: |
+          git config user.name "build-bot"
+          git config user.email "build-bot@users.noreply.github.com"
+          git checkout --orphan relics-dist
+          git rm -rf .
+          git add relics.b64 relics.sha256
+          git commit -m "relics dist"
+          git push origin relics-dist --force
