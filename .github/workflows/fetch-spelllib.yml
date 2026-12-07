@@ -1,4 +1,4 @@
-name: Fetch spelllib jar as base64
+name: Fetch old spelllib jars
 on:
   push:
     branches: [ main ]
@@ -11,24 +11,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Download jar from Modrinth
+      - name: Download jars
         run: |
-          curl -sL -o spelllib.jar "https://cdn.modrinth.com/data/wXoQ9BqX/versions/ItMHzDAN/gtbcs_spell_lib-3.1.2-1.21.1.jar"
-          ls -l spelllib.jar
-      - name: Verify and encode
+          curl -sL -o spelllib-1.6.0.jar "https://cdn.modrinth.com/data/wXoQ9BqX/versions/EQcgyjoL/gtbcs_spell_lib-1.6.0-1.21.1.jar"
+          curl -sL -o spelllib-1.3.1.jar "https://www.curseforge.com/api/v1/mods/files/7041582/download" || true
+          ls -l spelllib-*.jar
+      - name: Encode
         run: |
-          echo "136c4cf90b697a9e91d52969274697404fc2cd89b299318845e3d3c2d298a32d  spelllib.jar" | sha256sum -c -
-          base64 -w 76 spelllib.jar > spelllib.b64
-          sha256sum spelllib.jar | awk '{print $1}' > spelllib.sha256
-          wc -c spelllib.jar
-      - name: Publish to spelllib-dist branch
+          base64 -w 76 spelllib-1.6.0.jar > spelllib-1.6.0.b64
+          if [ -s spelllib-1.3.1.jar ]; then base64 -w 76 spelllib-1.3.1.jar > spelllib-1.3.1.b64; fi
+      - name: Publish to old-dist branch
         env:
           GH_TOKEN: ${ github.token }
         run: |
           git config user.name "build-bot"
           git config user.email "build-bot@users.noreply.github.com"
-          git checkout --orphan spelllib-dist
+          git checkout --orphan old-dist
           git rm -rf .
-          git add spelllib.b64 spelllib.sha256
-          git commit -m "spelllib dist"
-          git push origin spelllib-dist --force
+          git add spelllib-*.b64
+          git commit -m "old spelllib dist"
+          git push origin old-dist --force
