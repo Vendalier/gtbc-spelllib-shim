@@ -15,11 +15,13 @@ jobs:
         run: |
           curl -sL -o relics.jar "https://cdn.modrinth.com/data/OCJRPujW/versions/T5GaOUso/relics-1.21.1-0.12.13.jar"
           ls -l relics.jar
-      - name: Encode
+      - name: Encode and split
         run: |
           base64 -w 76 relics.jar > relics.b64
           sha256sum relics.jar | awk '{print $1}' > relics.sha256
           wc -c relics.jar
+          split -b 4000000 -d -a 2 relics.b64 relics.b64.part-
+          ls -l relics.b64.part-*
       - name: Publish to relics-dist branch
         env:
           GH_TOKEN: ${ github.token }
@@ -28,6 +30,6 @@ jobs:
           git config user.email "build-bot@users.noreply.github.com"
           git checkout --orphan relics-dist
           git rm -rf .
-          git add relics.b64 relics.sha256
+          git add relics.sha256 relics.b64.part-*
           git commit -m "relics dist"
           git push origin relics-dist --force
