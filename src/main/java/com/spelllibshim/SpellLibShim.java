@@ -3,6 +3,7 @@ package com.spelllibshim;
 import com.gametechbc.spelllib.entity.GSLScreenShakeEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -19,7 +20,7 @@ public class SpellLibShim {
 
     public static final DeferredHolder<EntityType<?>, EntityType<GSLScreenShakeEntity>> SCREEN_SHAKE =
             ENTITIES.register("screen_shake", () ->
-                    EntityType.Builder.of(GSLScreenShakeEntity::new, MobCategory.MISC)
+                    EntityType.Builder.<GSLScreenShakeEntity>of((EntityType<GSLScreenShakeEntity> type, Level level) -> new GSLScreenShakeEntity(type, level), MobCategory.MISC)
                             .noSummon()
                             .noSave()
                             .sized(0.1F, 0.1F)
