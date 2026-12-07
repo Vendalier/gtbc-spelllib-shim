@@ -1,0 +1,36 @@
+modLoader = "javafml"
+loaderVersion = "[21,)"
+license = "MIT"
+
+[[mods]]
+modId = "spelllib_shim"
+version = "1.0.0"
+displayName = "SpellLib ScreenShake Shim"
+authors = "Vendalier"
+description = '''
+Provides the missing com.gametechbc.spelllib.entity.GSLScreenShakeEntity class
+so that gtbcs_geomancy_plus 1.1.0 (which expects SpellLib 1.3.1+) can run with
+gtbcs_spell_lib 3.x on NeoForge 1.21.1. The entity is invisible, client-safe
+(no renderer output) and self-destructs after a short lifetime.
+'''
+
+[[dependencies.spelllib_shim]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.spelllib_shim]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.spelllib_shim]]
+modId = "gtbcs_spell_lib"
+type = "optional"
+versionRange = "[3,)"
+ordering = "AFTER"
+side = "BOTH"
